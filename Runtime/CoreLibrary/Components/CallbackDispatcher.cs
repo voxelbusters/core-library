@@ -195,14 +195,21 @@ namespace VoxelBusters.CoreLibrary
         {
             try
             {
+                int     pendingCount;
                 lock(queueLock)
                 {
-                    // execute pending actions
-                    while (m_queue.Count > 0)
+                    pendingCount    = m_queue.Count;
+                }
+
+                // execute pending actions, the ones added meanwhile run in the next frame
+                while (pendingCount-- > 0)
+                {
+                    Action  action;
+                    lock(queueLock)
                     {
-                        var     action  = m_queue.Dequeue();
-                        action();
+                        action  = m_queue.Dequeue();
                     }
+                    action();
                 }
             }
             catch (Exception expection)
