@@ -27,7 +27,7 @@ namespace VoxelBusters.CoreLibrary.Editor.NativePlugins.Build
 #elif UNITY_WEBGL
             BuildLinux();
 #else
-            Debug.LogError("No platform target defined!");
+            throw new BuildFailedException("No platform target defined!");
 #endif
         }
 
@@ -102,7 +102,7 @@ namespace VoxelBusters.CoreLibrary.Editor.NativePlugins.Build
             bool isSwitchSuccess = EditorUserBuildSettings.SwitchActiveBuildTarget(targetGroup, target);
 
             if (!isSwitchSuccess)
-                Debug.LogError(string.Format("Failed switching to platform : {0}", platform));
+                throw new BuildFailedException(string.Format("Failed switching to platform : {0}", platform));
 
             //Build
 #if UNITY_2019_3_OR_NEWER
@@ -119,15 +119,15 @@ namespace VoxelBusters.CoreLibrary.Editor.NativePlugins.Build
             }
             else if (summary.result == BuildResult.Failed)
             {
-                Debug.LogError(string.Format("Failed building for {0} : {1}", platform, targetPath));
+                throw new BuildFailedException(string.Format("Failed building for {0} : {1}", platform, targetPath));
             }
             else if (summary.result == BuildResult.Cancelled)
             {
-                Debug.LogError(string.Format("Cancelled building for {0} : {1}", platform, targetPath));
+                throw new BuildFailedException(string.Format("Cancelled building for {0} : {1}", platform, targetPath));
             }
             else
             {
-                Debug.LogError(string.Format("Failed building for {0} : {1}", platform, targetPath));
+                throw new BuildFailedException(string.Format("Failed building for {0} : {1}", platform, targetPath));
             }
         }
 
