@@ -38,7 +38,7 @@ namespace VoxelBusters.CoreLibrary.Editor
         public void ExcludeAllPlatforms()
         {
             AssemblyDefinitionPlatform[] platforms = CompilationPipeline.GetAssemblyDefinitionPlatforms();
-            #if UNITY_6_0_OR_NEWER
+            #if UNITY_6000_0_OR_NEWER
             m_data.excludePlatforms = platforms.Where(platform => !platform.HasSubtarget).Select(platform => platform.Name).ToArray();
             #else
             m_data.excludePlatforms = platforms.Select(platform => platform.Name).ToArray();
