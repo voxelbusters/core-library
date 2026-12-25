@@ -122,10 +122,11 @@ namespace VoxelBusters.CoreLibrary.Editor.NativePlugins.Build.Xcode
 
         private void UpdateProjectConfiguation()
         {
+            // LinkNativeAssets copies NPConfig.h into the Xcode project, so the macros must be written first.
+            UpdateMacroDefinitions();
             LinkNativeAssets();
             UpdateInfoPlistDocument();
             UpdateProjectCapabilities();
-            UpdateMacroDefinitions();
             UpdateEntitlementsPlistDocument();
 
             // Apply changes
