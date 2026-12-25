@@ -59,7 +59,8 @@ NPError NPCreateError(int code, NSString* description)
 {
     NPError error;
     error.code = code;
-    error.description = (void*)[description UTF8String];
+    // C# reads a missing description as "no error"
+    error.description = (void*)([description UTF8String] ?: "Unknown error");
     return error;
 }
 
