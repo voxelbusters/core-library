@@ -20,7 +20,7 @@ namespace VoxelBusters.CoreLibrary.NativePlugins.Android
         public void SetDateTime(DateTime dateTime)
         {
             DateTime epochReference = new DateTime(1970, 1, 1, 0, 0, 0, DateTimeKind.Utc);
-            long epoch = Convert.ToInt64((dateTime - epochReference).TotalMilliseconds);
+            long epoch = Convert.ToInt64((dateTime.ToUniversalTime() - epochReference).TotalMilliseconds);
             m_nativeObject.Call("setTime", epoch);
         }
 
