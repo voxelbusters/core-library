@@ -123,6 +123,8 @@ namespace VoxelBusters.CoreLibrary.NativePlugins
             for (int iter = 0; iter < length; iter++)
             {
                 var     inputObject         = PtrToStructure<TInput>(new IntPtr(arrayPtrAddr + offset));
+                offset  += sizeOfInputObject;
+
                 var     outputObject        = converter(inputObject);
                 if (EqualityComparer<TOutput>.Default.Equals(outputObject, default(TOutput)) && !includeNullObjects)
                 {
@@ -132,9 +134,6 @@ namespace VoxelBusters.CoreLibrary.NativePlugins
 
                 // add object to list
                 outputObjects.Add(outputObject);
-
-                // update pointer
-                offset  += sizeOfInputObject;
             }
 
             return outputObjects.ToArray();
