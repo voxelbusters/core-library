@@ -9,12 +9,14 @@
 #import "NPBindingHelper.h"
 #import "NPDefines.h"
 #import "UnityView.h"
+#import <mutex>
 
 #if !defined(MAKE_UNITY_VERSION)
 #define MAKE_UNITY_VERSION(ver, maj, min) ((ver)*10000 + (maj)*100 + (min))
 #endif
 
 static NSMutableDictionary* _referenceHistory   = nil;
+static std::mutex _referenceHistoryMutex;
 static CGPoint _lastTouchPosition = CGPointMake(0, 0);
 
 UIImage* NPFixOrientation(UIImage* image, BOOL isOpaque);
@@ -523,6 +525,8 @@ NPSize NPCreateSizeFromCGSize(CGSize size)
 
 void AddObjectReference(void* object, bool* isNew)
 {
+    std::lock_guard<std::mutex> lock(_referenceHistoryMutex);
+
     // ensure that collection object is valid
     if (_referenceHistory == nil)
     {
@@ -572,6 +576,8 @@ void* NPRetain(void* objectPtr)
 
 void NPRelease(void* objectPtr)
 {
+    std::unique_lock<std::mutex> lock(_referenceHistoryMutex);
+
     if (_referenceHistory == nil)
     {
 #if NATIVE_PLUGINS_DEBUG_ENABLED
@@ -596,12 +602,14 @@ void NPRelease(void* objectPtr)
 #if NATIVE_PLUGINS_DEBUG_ENABLED
         NSLog(@"[NativePlugins] Release object ownership for pointer %@.", objectPtr);
 #endif
-        CFBridgingRelease(objectPtr);
         [_referenceHistory removeObjectForKey:key];
+        lock.unlock(); // releasing can run dealloc code that calls NPRelease again
+        CFBridgingRelease(objectPtr);
         return;
     }
 
     // update reference table
-    CFRelease(objectPtr);
     [_referenceHistory setObject:[NSNumber numberWithInt:[value intValue] - 1] forKey:key];
+    lock.unlock();
+    CFRelease(objectPtr);
 }
